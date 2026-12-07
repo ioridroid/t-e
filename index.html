@@ -3,25 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>T & E</title>
+<title>Te amo llaverito</title>
 <style>
   html,body{margin:0;padding:0;background:#000;height:100%;overflow:hidden}
   canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;background:#000;display:block}
-  .letters{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:320px;height:300px;pointer-events:none;z-index:10}
-  .letters span{position:absolute;font-size:72px;font-weight:bold;font-family:Georgia,serif;color:#fff;text-shadow:0 0 12px currentColor,0 0 35px currentColor,0 0 70px currentColor;opacity:0;transition:opacity .5s}
-  .letters.show span{opacity:1}
-  .t{left:22px;top:35px}
-  .amp{left:50%;top:50%;transform:translate(-50%,-50%);font-size:88px}
-  .e{right:22px;top:35px}
+  .mensaje{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:90%;max-width:360px;text-align:center;
+    pointer-events:none;z-index:10;
+    opacity:0;transition:opacity .6s ease;
+    font-family:Georgia,serif;
+  }
+  .mensaje.show{opacity:1}
+  .mensaje .linea1{
+    display:block;font-size:44px;font-weight:bold;color:#fff;
+    text-shadow:0 0 12px currentColor,0 0 35px currentColor,0 0 70px currentColor;
+    line-height:1.1;
+  }
+  .mensaje .linea2{
+    display:block;font-size:38px;font-weight:bold;color:#fff;
+    text-shadow:0 0 12px currentColor,0 0 35px currentColor,0 0 70px currentColor;
+    line-height:1.1;margin-top:4px;
+  }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="letters" id="letters"><span class="t">T</span><span class="amp">&</span><span class="e">E</span></div>
+<div class="mensaje" id="mensaje">
+  <span class="linea1">Te amo</span>
+  <span class="linea2">llaverito</span>
+</div>
 <script>
 var canvas=document.getElementById('c');
 var ctx=canvas.getContext('2d');
-var letters=document.getElementById('letters');
+var mensaje=document.getElementById('mensaje');
 function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
 resize();window.addEventListener('resize',resize);
 
@@ -33,17 +48,14 @@ function heartPoint(t,W,H,s){
 
 var start=Date.now();
 var dust=[];
-
-// ESTO ES LO QUE FALTABA - LA NUBE DENSA DE ABAJO
-// 2200 puntitos chiquitos que flotan abajo como en tu captura
 var nube=[];
 for(var n=0;n<2200;n++){
   nube.push({
-    x:Math.random(), // 0 a 1, se multiplica por ancho
+    x:Math.random(),
     y:Math.random(),
     r:Math.random()*1.3+0.3,
     p:Math.random()*6,
-    v:Math.random()*0.0002+0.00005, // sube bien despacito
+    v:Math.random()*0.0002+0.00005,
     hueOff:Math.random()*30-15
   });
 }
@@ -62,29 +74,22 @@ function animate(){
 
   var hue=(now/55)%360;
   var color='hsl('+hue+',100%,60%)';
-  var spans=letters.querySelectorAll('span');
-  for(var k=0;k<spans.length;k++) spans[k].style.color=color;
+  var lineas=mensaje.querySelectorAll('span');
+  for(var k=0;k<lineas.length;k++) lineas[k].style.color=color;
 
-  // 1. NUBE DENSA DE ABAJO - la que encerraste en verde
-  // Esta nube es rojiza / del color del corazon, no blanca
-  // Se concentra mas abajo y a los lados, como en el video
   for(var ni=0;ni<nube.length;ni++){
     var nb=nube[ni];
-    // se mueve despacito para arriba y parpadea
     var yy=(nb.y - now*nb.v)%1; if(yy<0) yy+=1;
     var xx=nb.x + Math.sin(now/2000+nb.p)*0.005;
     var alpha=0.25+Math.abs(Math.sin(now/800+nb.p))*0.55;
-    // abajo mas densa y mas roja, arriba mas clarita
     var yReal=yy*H;
     var densidad = yReal > H*0.35 ? 1 : 0.5;
     ctx.beginPath();
-    // color de la nube sigue al corazon, pero con un toque rojizo como en tu foto
     ctx.fillStyle='hsla('+(hue+nb.hueOff)+',90%,60%,'+(alpha*densidad)+')';
     ctx.arc(xx*W, yReal, nb.r, 0, Math.PI*2);
     ctx.fill();
   }
 
-  // 2. Estrellitas blancas chiquitas por todo el fondo
   for(var si=0;si<stars.length;si++){
     var st=stars[si];
     ctx.beginPath();
@@ -106,14 +111,13 @@ function animate(){
   }
 
   if(tc<7000){
-    letters.classList.remove('show');
+    mensaje.classList.remove('show');
     var prog=tc/7000;
     var pasos=Math.floor(prog*400);
     dibujar(pasos);
     var head=heartPoint(prog*Math.PI*2,W,H,s);
     ctx.beginPath();ctx.fillStyle='#fff';ctx.shadowBlur=35;ctx.shadowColor=color;ctx.arc(head.x,head.y,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
     ctx.beginPath();ctx.fillStyle=color;ctx.shadowBlur=25;ctx.shadowColor=color;ctx.arc(head.x,head.y,10,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-    // Mas polvo de la cabeza, y que caiga para abajo para alimentar la nube
     for(var e=0;e<22;e++){
       dust.push({
         x:head.x+(Math.random()-0.5)*16,
@@ -127,14 +131,14 @@ function animate(){
       });
     }
   } else if(tc<10000){
-    letters.classList.add('show');
+    mensaje.classList.add('show');
     dibujar(400);
     if(Math.random()<0.8){
       var rp=heartPoint(Math.random()*Math.PI*2,W,H,s);
       dust.push({x:rp.x,y:rp.y,vx:(Math.random()-0.5)*0.6,vy:-Math.random()*0.8,life:1,decay:0.003,size:Math.random()*1.5+0.4,hue:hue});
     }
   } else {
-    letters.classList.remove('show');
+    mensaje.classList.remove('show');
   }
 
   for(var d=dust.length-1;d>=0;d--){
